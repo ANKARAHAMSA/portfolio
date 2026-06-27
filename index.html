@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shahin Hamza T — AI & DS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #000;
+      --glass: rgba(0,255,65,0.04);
+      --glass-border: rgba(0,255,65,0.15);
+      --glass-hover: rgba(0,255,65,0.08);
+      --neon: #00ff41;
+      --neon-dim: rgba(0,255,65,0.55);
+      --text: #e2ffe2;
+      --muted: #5a7a5a;
+      --display: 'Syne', sans-serif;
+      --body: 'Inter', sans-serif;
+      --mono: 'Share Tech Mono', monospace;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--body); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; cursor: none; }
+
+    /* CURSOR */
+    /* PIXELATED ARROW CURSOR — clean standard arrow, 3 px per pixel */
+    #cursor {
+      position: fixed;
+      width: 26px;
+      height: 40px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='40' viewBox='0 0 13 20' shape-rendering='crispEdges'><path d='M 0 0 L 0 17 L 4.5 13 L 7.5 19 L 9.5 18 L 6.5 12 L 12 12 Z' fill='%23000000'/><path d='M 1 2 L 1 15 L 4 12 L 7 18 L 8 17 L 5 11 L 10 11 Z' fill='%2300ff41'/></svg>");
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(0, 0);
+      filter: drop-shadow(0 0 3px #00ff41);
+      transition: filter 0.18s, transform 0.15s;
+    }
+    #cursor.hover {
+      filter: drop-shadow(0 0 6px #00ff41) drop-shadow(0 0 18px rgba(0,255,65,0.75));
+    }
+
+    /* CURSOR TRAIL */
+    .trail-dot { position: fixed; width: 4px; height: 4px; background: var(--neon); border-radius: 50%; pointer-events: none; z-index: 9997; transform: translate(-50%,-50%); opacity: 0; }
+
+    /* RIPPLE */
+    .ripple { position: fixed; border-radius: 50%; border: 1px solid rgba(0,255,65,0.6); pointer-events: none; z-index: 9996; transform: translate(-50%,-50%) scale(0); animation: ripple-out 0.7s ease-out forwards; }
+    @keyframes ripple-out { to { transform: translate(-50%,-50%) scale(3); opacity: 0; } }
+
+    /* HOVER GLOW EFFECT on hoverable elements */
+    .hoverable { transition: box-shadow 0.3s, border-color 0.3s; }
+
+    /* CANVAS */
+    #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.16; }
+
+    /* SCANLINES */
+    .scanlines { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px); opacity: 0.35; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 16px 5%; display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); }
+    .nav-logo { font-family: var(--mono); font-size: 1.1rem; color: var(--neon); text-shadow: 0 0 12px var(--neon); letter-spacing: 2px; }
+    .nav-links { display: flex; gap: 26px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; font-family: var(--mono); transition: color 0.2s, text-shadow 0.2s; }
+    .nav-links a:hover { color: var(--neon); text-shadow: 0 0 8px var(--neon); }
+
+    /* LAYOUT */
+    section { position: relative; z-index: 2; padding: 100px 5%; max-width: 1100px; margin: 0 auto; }
+
+    /* GLASS */
+    .glass { background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 16px; transition: background 0.3s, transform 0.3s, box-shadow 0.3s, border-color 0.3s; }
+    .glass:hover { background: var(--glass-hover); transform: translateY(-3px); box-shadow: 0 0 35px rgba(0,255,65,0.1); border-color: rgba(0,255,65,0.3); }
+
+    /* LABELS */
+    .section-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 4px; color: var(--neon); text-shadow: 0 0 8px var(--neon); margin-bottom: 10px; text-transform: uppercase; }
+    .section-title { font-family: var(--display); font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; color: var(--text); line-height: 1.1; margin-bottom: 14px; }
+    .divider { width: 48px; height: 2px; background: var(--neon); box-shadow: 0 0 10px var(--neon); border-radius: 2px; margin: 18px 0 44px; }
+
+    /* HERO */
+    #hero { min-height: 100vh; display: flex; align-items: center; padding-top: 120px; }
+    .hero-inner { display: flex; align-items: center; gap: 60px; width: 100%; }
+    .hero-text { flex: 1; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,255,65,0.07); border: 1px solid rgba(0,255,65,0.3); border-radius: 50px; padding: 6px 16px; font-size: 0.75rem; color: var(--neon); font-family: var(--mono); margin-bottom: 28px; }
+    .hero-badge .dot { width: 6px; height: 6px; background: var(--neon); border-radius: 50%; box-shadow: 0 0 8px var(--neon); animation: blink 1.4s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    .hero-name { font-family: var(--display); font-size: clamp(2.8rem, 7vw, 5.5rem); font-weight: 800; line-height: 1.0; letter-spacing: -2px; margin-bottom: 14px; color: #fff; }
+    .hero-name .neon-text { color: var(--neon); text-shadow: 0 0 20px var(--neon), 0 0 60px rgba(0,255,65,0.3); }
+    .hero-tagline { font-family: var(--mono); font-size: clamp(0.82rem, 2vw, 1rem); color: var(--neon-dim); margin-bottom: 24px; letter-spacing: 1px; }
+    .hero-bio { font-size: 0.96rem; color: var(--muted); line-height: 1.85; max-width: 520px; margin-bottom: 36px; }
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn { padding: 12px 26px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; text-decoration: none; border: none; cursor: none; transition: all 0.25s; font-family: var(--mono); letter-spacing: 1px; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--neon); color: #000; box-shadow: 0 0 20px rgba(0,255,65,0.4); }
+    .btn-primary:hover { box-shadow: 0 0 45px rgba(0,255,65,0.7); transform: translateY(-2px); }
+    .btn-ghost { background: transparent; color: var(--neon); border: 1px solid var(--glass-border); }
+    .btn-ghost:hover { background: var(--glass-hover); border-color: var(--neon); box-shadow: 0 0 15px rgba(0,255,65,0.15); transform: translateY(-2px); }
+
+    .hero-card { flex-shrink: 0; width: 290px; }
+    .avatar-card { padding: 30px; text-align: center; }
+    .avatar-ring { width: 110px; height: 110px; border-radius: 50%; margin: 0 auto 18px; border: 2px solid var(--neon); box-shadow: 0 0 20px rgba(0,255,65,0.4), inset 0 0 20px rgba(0,255,65,0.05); display: flex; align-items: center; justify-content: center; position: relative; }
+    .avatar-ring::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(0,255,65,0.2); animation: spin-ring 8s linear infinite; border-top-color: var(--neon); }
+    @keyframes spin-ring { to { transform: rotate(360deg); } }
+    .avatar-inner { font-family: var(--mono); font-size: 1.8rem; color: var(--neon); text-shadow: 0 0 12px var(--neon); }
+    .avatar-name { font-family: var(--display); font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .avatar-role { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-bottom: 20px; letter-spacing: 1px; }
+    .avatar-socials { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .social-btn { width: 36px; height: 36px; border-radius: 8px; background: rgba(0,255,65,0.06); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--muted); transition: all 0.3s; }
+    .social-btn svg { transition: transform 0.3s, filter 0.3s; }
+    .social-btn:hover { background: rgba(0,255,65,0.18); color: var(--neon); border-color: var(--neon); box-shadow: 0 0 12px rgba(0,255,65,0.25); }
+    .social-btn:hover svg { transform: scale(1.1); filter: drop-shadow(0 0 4px var(--neon)); }
+
+    /* ABOUT */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .about-main { padding: 34px; }
+    .about-stats { display: grid; grid-template-rows: 1fr 1fr; gap: 20px; }
+    .stat-card { padding: 26px; text-align: center; }
+    .stat-num { font-family: var(--mono); font-size: 2.6rem; color: var(--neon); text-shadow: 0 0 16px var(--neon); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+    /* SKILLS */
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .skill-cat { padding: 26px; }
+    .skill-cat-title { font-family: var(--mono); font-size: 0.76rem; color: var(--neon); margin-bottom: 16px; letter-spacing: 2px; text-transform: uppercase; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag { padding: 4px 12px; border-radius: 4px; font-size: 0.74rem; font-family: var(--mono); background: rgba(0,255,65,0.07); border: 1px solid rgba(0,255,65,0.2); color: var(--neon-dim); transition: all 0.2s; }
+    .tag:hover { background: rgba(0,255,65,0.14); color: var(--neon); box-shadow: 0 0 8px rgba(0,255,65,0.15); }
+
+    /* PROJECTS */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+    .project-card { padding: 30px; position: relative; overflow: hidden; }
+    .project-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--neon), transparent); opacity: 0; transition: opacity 0.3s; }
+    .project-card:hover::after { opacity: 1; }
+    .project-num { font-family: var(--mono); font-size: 0.66rem; color: var(--neon); letter-spacing: 3px; margin-bottom: 12px; text-transform: uppercase; }
+    .project-title { font-family: var(--display); font-size: 1.22rem; font-weight: 800; margin-bottom: 10px; color: var(--text); line-height: 1.2; }
+    .project-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.72; margin-bottom: 18px; }
+    .project-features { list-style: none; margin-bottom: 18px; }
+    .project-features li { font-size: 0.8rem; color: var(--muted); padding: 4px 0 4px 16px; position: relative; font-family: var(--mono); }
+    .project-features li::before { content: '>'; position: absolute; left: 0; color: var(--neon); }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .project-tag { padding: 3px 9px; border-radius: 4px; font-size: 0.68rem; font-family: var(--mono); background: rgba(0,255,65,0.06); border: 1px solid rgba(0,255,65,0.18); color: var(--muted); }
+    .project-link { font-family: var(--mono); font-size: 0.8rem; color: var(--neon); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: gap 0.2s, text-shadow 0.2s; }
+    .project-link:hover { gap: 12px; text-shadow: 0 0 8px var(--neon); }
+
+    /* EXPERIENCE */
+    .exp-card { padding: 48px; text-align: center; }
+    .exp-icon { font-size: 2.8rem; margin-bottom: 18px; }
+    .exp-title { font-family: var(--display); font-size: 1.4rem; font-weight: 800; margin-bottom: 12px; }
+    .exp-desc { color: var(--muted); font-size: 0.93rem; line-height: 1.75; max-width: 480px; margin: 0 auto 26px; }
+
+    /* BLOG */
+    .blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+    .blog-card { padding: 26px; }
+    .blog-coming { font-family: var(--mono); font-size: 0.63rem; letter-spacing: 2px; color: var(--neon); text-transform: uppercase; background: rgba(0,255,65,0.07); border: 1px solid rgba(0,255,65,0.2); padding: 3px 10px; border-radius: 4px; display: inline-block; margin-bottom: 14px; }
+    .blog-title { font-family: var(--display); font-size: 1rem; font-weight: 700; margin-bottom: 10px; line-height: 1.35; }
+    .blog-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
+
+    /* CONTACT */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+    .contact-info { padding: 34px; }
+    .contact-links { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+    .contact-link { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text); padding: 13px 16px; border-radius: 10px; background: rgba(0,255,65,0.03); border: 1px solid var(--glass-border); font-size: 0.85rem; transition: all 0.2s; }
+    .contact-link:hover { background: rgba(0,255,65,0.07); border-color: var(--neon); transform: translateX(4px); box-shadow: 0 0 15px rgba(0,255,65,0.08); }
+    .contact-icon { width: 36px; height: 36px; border-radius: 8px; background: rgba(0,255,65,0.06); border: 1px solid rgba(0,255,65,0.25); display: flex; align-items: center; justify-content: center; color: var(--neon); flex-shrink: 0; transition: background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+    .contact-icon svg { transition: transform 0.3s, filter 0.3s; }
+    .contact-link:hover .contact-icon { background: rgba(0,255,65,0.18); border-color: var(--neon); box-shadow: 0 0 12px rgba(0,255,65,0.25); }
+    .contact-link:hover .contact-icon svg { transform: scale(1.1); filter: drop-shadow(0 0 4px var(--neon)); }
+    .contact-icon.emoji { font-size: 1.1rem; }
+    .contact-form-card { padding: 34px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.73rem; color: var(--muted); margin-bottom: 6px; font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+    .form-group input, .form-group textarea { width: 100%; background: rgba(0,255,65,0.03); border: 1px solid var(--glass-border); border-radius: 8px; padding: 11px 14px; color: var(--text); font-family: var(--body); font-size: 0.88rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; resize: none; cursor: none; }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--neon); box-shadow: 0 0 12px rgba(0,255,65,0.1); }
+    .form-group textarea { height: 110px; }
+
+    /* FOOTER */
+    footer { position: relative; z-index: 2; text-align: center; padding: 36px 5%; border-top: 1px solid var(--glass-border); color: var(--muted); font-size: 0.78rem; font-family: var(--mono); }
+    footer span { color: var(--neon); text-shadow: 0 0 8px var(--neon); }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 768px) {
+      .hero-inner { flex-direction: column; gap: 36px; }
+      .hero-card { width: 100%; }
+      .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      body { cursor: auto; }
+      #cursor, #cursor-ring { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+
+
+<!-- BG CANVAS -->
+<canvas id="bg-canvas"></canvas>
+<div class="scanlines"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">&gt; SH_</div>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#experience">experience</a></li>
+    <li><a href="#blog">blog</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge"><span class="dot"></span> open_to_opportunities.exe</div>
+      <h1 class="hero-name">Shahin<br><span class="neon-text">Hamza T</span></h1>
+      <p class="hero-tagline">// "The future is intelligent. So am I."</p>
+      <p class="hero-bio">I grew up curious. Then I discovered AI — and everything clicked. A fresh AI & DS grad from Kerala who believes the most exciting problems in the world are waiting to be solved with the right algorithm. Let's build something that matters.</p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn btn-primary">view_projects() →</a>
+        <a href="#contact" class="btn btn-ghost">get_in_touch()</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="glass avatar-card">
+        <div class="avatar-ring"><div class="avatar-inner">SH</div></div>
+        <div class="avatar-name">Shahin Hamza T</div>
+        <div class="avatar-role">AI & DATA SCIENCE GRADUATE</div>
+        <div class="avatar-socials">
+          <a href="mailto:connectshahinhamza@gmail.com" class="social-btn" title="Email">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/in/shahinhamzat" target="_blank" class="social-btn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M6 10h2.5v8H6zm1.25-1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5.75 3v-1.5H10.5v8H13v-4.25c0-1 .75-1.5 1.5-1.5s1.25.5 1.25 1.5V18H18.25v-4.75c0-2.25-1.25-3.25-3-3.25-1.25 0-2 .5-2.25 1z"/>
+            </svg>
+          </a>
+          <a href="https://github.com/ANKARAHAMSA" target="_blank" class="social-btn" title="GitHub">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.137 20.164 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+            </svg>
+          </a>
+          <a href="https://www.instagram.com/shahinhamzaa/" target="_blank" class="social-btn" title="Instagram">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="reveal">
+    <div class="section-label">// 01 — about_me</div>
+    <h2 class="section-title">Who is Shahin?</h2>
+    <div class="divider"></div>
+    <div class="about-grid">
+      <div class="glass about-main">
+        <p style="color:var(--muted);line-height:1.85;font-size:0.95rem;margin-bottom:16px;">I'm a B.Tech graduate in Artificial Intelligence & Data Science from Kerala, India. From the moment I wrote my first algorithm, I knew I wanted to build systems that think — not just execute.</p>
+        <p style="color:var(--muted);line-height:1.85;font-size:0.95rem;margin-bottom:16px;">My academic journey exposed me to the full AI/DS stack — from classical Machine Learning to Deep Learning, NLP, Computer Vision, and real-world deployment. I've channelled that into projects like GUIDO and AAS, both solving real problems with real intelligence.</p>
+        <p style="color:var(--muted);line-height:1.85;font-size:0.95rem;">I'm currently seeking my first professional opportunity where I can contribute, learn fast, and build things that actually matter.</p>
+      </div>
+      <div class="about-stats">
+        <div class="glass stat-card"><div class="stat-num">02</div><div class="stat-label">AI Projects Shipped</div></div>
+        <div class="glass stat-card"><div class="stat-num">10+</div><div class="stat-label">Technologies Explored</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="reveal">
+    <div class="section-label">// 02 — tech_stack</div>
+    <h2 class="section-title">What I work with</h2>
+    <div class="divider"></div>
+    <div class="skills-grid">
+      <div class="glass skill-cat">
+        <div class="skill-cat-title">[ languages ]</div>
+        <div class="skill-tags"><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Java</span><span class="tag">HTML & CSS</span></div>
+      </div>
+      <div class="glass skill-cat">
+        <div class="skill-cat-title">[ ai & ml ]</div>
+        <div class="skill-tags"><span class="tag">Machine Learning</span><span class="tag">Deep Learning</span><span class="tag">NLP</span><span class="tag">Computer Vision</span><span class="tag">TensorFlow</span><span class="tag">PyTorch</span></div>
+      </div>
+      <div class="glass skill-cat">
+        <div class="skill-cat-title">[ data science ]</div>
+        <div class="skill-tags"><span class="tag">Data Analysis</span><span class="tag">Visualization</span><span class="tag">Pandas</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span><span class="tag">Seaborn</span></div>
+      </div>
+      <div class="glass skill-cat">
+        <div class="skill-cat-title">[ tools ]</div>
+        <div class="skill-tags"><span class="tag">Jupyter</span><span class="tag">Git & GitHub</span><span class="tag">OpenCV</span><span class="tag">MS Excel</span><span class="tag">Power BI</span><span class="tag">MediaPipe</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="reveal">
+    <div class="section-label">// 03 — projects</div>
+    <h2 class="section-title">Things I've built</h2>
+    <div class="divider"></div>
+    <div class="projects-grid">
+      <div class="glass project-card">
+        <div class="project-num">[ project_01 ]</div>
+        <h3 class="project-title">GUIDO — Smart Guide for Your Future</h3>
+        <p class="project-desc">An AI-powered career guidance companion and interview training platform designed to eliminate student confusion about software career paths.</p>
+        <ul class="project-features">
+          <li>AI Voice Agent: 24/7 bilingual (English + Malayalam) counselling via LLMs</li>
+          <li>AI Interview Studio: mock interviews with MediaPipe posture & eye contact tracking</li>
+          <li>Job Insights Engine: real-time matching via Remotive API</li>
+          <li>Resume Analyzer: auto-generates interview questions from uploaded CVs</li>
+          <li>LogicQuest: problem-solving sandbox before unlocking the code editor</li>
+        </ul>
+        <div class="project-tags"><span class="project-tag">Python</span><span class="project-tag">LLMs</span><span class="project-tag">MediaPipe</span><span class="project-tag">NLP</span><span class="project-tag">API Integration</span></div>
+        <a href="https://github.com/ANKARAHAMSA" target="_blank" class="project-link">view_on_github →</a>
+      </div>
+      <div class="glass project-card">
+        <div class="project-num">[ project_02 ]</div>
+        <h3 class="project-title">AAS — Automated Attendance System</h3>
+        <p class="project-desc">A real-time, contactless, deep learning-based attendance tracker eliminating proxy attendance and hygiene bottlenecks from institutions and corporates.</p>
+        <ul class="project-features">
+          <li>Multi-layer auth: facial recognition + ID card strap detection</li>
+          <li>LBPH facial verification via OpenCV for accurate identity matching</li>
+          <li>Fine-tuned YOLO for real-time ID strap object detection</li>
+          <li>Automated SQLite logging with alerts on auth mismatch</li>
+        </ul>
+        <div class="project-tags"><span class="project-tag">Python</span><span class="project-tag">OpenCV</span><span class="project-tag">YOLO</span><span class="project-tag">Deep Learning</span><span class="project-tag">SQLite</span></div>
+        <a href="https://github.com/ANKARAHAMSA" target="_blank" class="project-link">view_on_github →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="reveal">
+    <div class="section-label">// 04 — experience</div>
+    <h2 class="section-title">Where I've been</h2>
+    <div class="divider"></div>
+    <div class="glass exp-card">
+      <div class="exp-icon">🚀</div>
+      <h3 class="exp-title">Currently Seeking Opportunities</h3>
+      <p class="exp-desc">Fresh graduate. Actively looking for my first role in AI, Data Science, or Software Development. Strong foundations, two real-world AI projects, and a drive to learn faster than anyone in the room.</p>
+      <a href="mailto:connectshahinhamza@gmail.com" class="btn btn-primary">hire_me() →</a>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog">
+  <div class="reveal">
+    <div class="section-label">// 05 — blog</div>
+    <h2 class="section-title">Thoughts & Writings</h2>
+    <div class="divider"></div>
+    <div class="blog-grid">
+      <div class="glass blog-card"><span class="blog-coming">coming_soon</span><h4 class="blog-title">How I Built an AI Career Counsellor That Speaks Malayalam</h4><p class="blog-desc">A deep dive into building GUIDO — architecture decisions, LLM integrations, and why bilingual AI matters in regional India.</p></div>
+      <div class="glass blog-card"><span class="blog-coming">coming_soon</span><h4 class="blog-title">YOLO + LBPH: Two Models, One Smarter Attendance System</h4><p class="blog-desc">Why one model isn't enough for fraud-proof attendance — combining object detection with face recognition changes everything.</p></div>
+      <div class="glass blog-card"><span class="blog-coming">coming_soon</span><h4 class="blog-title">From B.Tech to Building: What Nobody Tells You About AI</h4><p class="blog-desc">Honest reflections on the gap between what you study and what you need to build intelligent systems from scratch.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal">
+    <div class="section-label">// 06 — contact</div>
+    <h2 class="section-title">Let's talk</h2>
+    <div class="divider"></div>
+    <div class="contact-grid">
+      <div class="glass contact-info">
+        <p style="color:var(--muted);font-size:0.93rem;line-height:1.78;">Whether you have a job opportunity, a project idea, or just want to say hi — my inbox is always open.</p>
+        <div class="contact-links">
+          <a href="mailto:connectshahinhamza@gmail.com" class="contact-link">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </div>
+            <div><div style="font-weight:600;font-size:0.82rem;margin-bottom:2px;">Email</div><div style="color:var(--muted);font-size:0.74rem;font-family:var(--mono)">connectshahinhamza@gmail.com</div></div>
+          </a>
+          <a href="https://www.linkedin.com/in/shahinhamzat" target="_blank" class="contact-link">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M6 10h2.5v8H6zm1.25-1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5.75 3v-1.5H10.5v8H13v-4.25c0-1 .75-1.5 1.5-1.5s1.25.5 1.25 1.5V18H18.25v-4.75c0-2.25-1.25-3.25-3-3.25-1.25 0-2 .5-2.25 1z"/>
+              </svg>
+            </div>
+            <div><div style="font-weight:600;font-size:0.82rem;margin-bottom:2px;">LinkedIn</div><div style="color:var(--muted);font-size:0.74rem;font-family:var(--mono)">/in/shahinhamzat</div></div>
+          </a>
+          <a href="https://github.com/ANKARAHAMSA" target="_blank" class="contact-link">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.137 20.164 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+              </svg>
+            </div>
+            <div><div style="font-weight:600;font-size:0.82rem;margin-bottom:2px;">GitHub</div><div style="color:var(--muted);font-size:0.74rem;font-family:var(--mono)">/ANKARAHAMSA</div></div>
+          </a>
+          <a href="https://www.instagram.com/shahinhamzaa/" target="_blank" class="contact-link">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </div>
+            <div><div style="font-weight:600;font-size:0.82rem;margin-bottom:2px;">Instagram</div><div style="color:var(--muted);font-size:0.74rem;font-family:var(--mono)">@shahinhamzaa</div></div>
+          </a>
+        </div>
+      </div>
+      <div class="glass contact-form-card">
+        <h3 style="font-family:var(--mono);font-weight:400;margin-bottom:20px;font-size:0.93rem;color:var(--neon);">// send_message()</h3>
+        <div class="form-group"><label>your_name</label><input type="text" placeholder="John Doe"/></div>
+        <div class="form-group"><label>your_email</label><input type="email" placeholder="john@example.com"/></div>
+        <div class="form-group"><label>message</label><textarea placeholder="Tell me about your project or opportunity..."></textarea></div>
+        <a href="mailto:connectshahinhamza@gmail.com" class="btn btn-primary" style="width:100%;justify-content:center;">send_message() →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>> built_by( <span>Shahin Hamza T</span> ) · Kerala, India 🌴 · 2026</p>
+  <p style="margin-top:6px;font-size:0.7rem;color:#1e3a1e;">// made with curiosity, caffeine, and neon green</p>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════
+// CUSTOM CURSOR
+// ═══════════════════════════════════════════════
+const cursor = document.getElementById('cursor');
+let mx = 0, my = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+  addTrail(mx, my);
+});
+
+// Hover effect on interactive elements
+document.querySelectorAll('a, button, .glass, .tag, .btn, input, textarea').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.classList.add('hover');
+    spawnCornerLines(mx, my);
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.classList.remove('hover');
+  });
+});
+
+// Click ripple
+document.addEventListener('click', e => {
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  r.style.left = e.clientX + 'px';
+  r.style.top = e.clientY + 'px';
+  r.style.width = r.style.height = '40px';
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 800);
+  spawnBurst(e.clientX, e.clientY);
+});
+
+// Trail dots — slightly longer trail (22 dots, 0.78s fade)
+const trailPool = [];
+for (let i = 0; i < 22; i++) {
+  const d = document.createElement('div');
+  d.className = 'trail-dot';
+  document.body.appendChild(d);
+  trailPool.push({ el: d, x: 0, y: 0, life: 0 });
+}
+let trailIdx = 0;
+function addTrail(x, y) {
+  const t = trailPool[trailIdx % trailPool.length];
+  t.el.style.left = x + 'px';
+  t.el.style.top = y + 'px';
+  t.el.style.opacity = '0.7';
+  t.el.style.transition = 'none';
+  t.el.style.transform = 'translate(-50%,-50%) scale(1)';
+  setTimeout(() => {
+    t.el.style.transition = 'opacity 0.78s, transform 0.78s';
+    t.el.style.opacity = '0';
+    t.el.style.transform = 'translate(-50%,-50%) scale(0)';
+  }, 30);
+  trailIdx++;
+}
+
+// Corner bracket lines on hover
+function spawnCornerLines(x, y) {
+  const size = 16;
+  const offsets = [[-1,-1],[1,-1],[-1,1],[1,1]];
+  offsets.forEach(([dx,dy]) => {
+    const l = document.createElement('div');
+    l.style.cssText = `
+      position:fixed;left:${x}px;top:${y}px;width:${size}px;height:${size}px;
+      border-top:${dy<0?'1px solid #00ff41':'none'};
+      border-bottom:${dy>0?'1px solid #00ff41':'none'};
+      border-left:${dx<0?'1px solid #00ff41':'none'};
+      border-right:${dx>0?'1px solid #00ff41':'none'};
+      pointer-events:none;z-index:9995;
+      transform:translate(${dx<0?-100:0}%,${dy<0?-100:0}%);
+      opacity:1;transition:opacity 0.5s,transform 0.5s;
+    `;
+    document.body.appendChild(l);
+    requestAnimationFrame(() => {
+      l.style.opacity = '0';
+      l.style.transform = `translate(${dx<0?-120:20}%,${dy<0?-120:20}%)`;
+    });
+    setTimeout(() => l.remove(), 600);
+  });
+}
+
+// Click burst particles
+function spawnBurst(x, y) {
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2;
+    const dist = 30 + Math.random() * 30;
+    const p = document.createElement('div');
+    p.style.cssText = `
+      position:fixed;left:${x}px;top:${y}px;
+      width:3px;height:3px;background:#00ff41;border-radius:50%;
+      pointer-events:none;z-index:9996;
+      box-shadow:0 0 6px #00ff41;
+      transition:transform 0.5s ease-out,opacity 0.5s;
+      transform:translate(-50%,-50%);
+    `;
+    document.body.appendChild(p);
+    requestAnimationFrame(() => {
+      p.style.transform = `translate(calc(-50% + ${Math.cos(angle)*dist}px), calc(-50% + ${Math.sin(angle)*dist}px))`;
+      p.style.opacity = '0';
+    });
+    setTimeout(() => p.remove(), 600);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// BACKGROUND CANVAS — RICH SCENES
+// ═══════════════════════════════════════════════
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+const G = '#00ff41';
+const GA = a => `rgba(0,255,65,${a})`;
+
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+let T = 0;
+const W = () => canvas.width;
+const H = () => canvas.height;
+
+// ── GRID ──
+function drawGrid() {
+  const spacing = 60;
+  ctx.strokeStyle = GA(0.06);
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x < W(); x += spacing) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H()); ctx.stroke();
+  }
+  for (let y = 0; y < H(); y += spacing) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W(), y); ctx.stroke();
+  }
+  // Moving horizontal scan
+  const scanY = (T * 30) % H();
+  ctx.strokeStyle = GA(0.12);
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, scanY); ctx.lineTo(W(), scanY); ctx.stroke();
+}
+
+// ── ROBOT ──
+function drawRobot() {
+  const cx = W() * 0.50, cy = H() * 0.50;
+  const s = Math.min(W(), H()) / 650;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+  ctx.strokeStyle = G; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+
+  // Head
+  ctx.beginPath(); roundRect(ctx, -72, -92, 144, 115, 14); ctx.stroke();
+  // Eyes
+  ctx.beginPath(); ctx.rect(-52, -70, 32, 24); ctx.stroke();
+  ctx.fillStyle = GA(0.9); ctx.beginPath(); ctx.rect(-44 + Math.sin(T*0.8)*3, -64, 16, 12); ctx.fill();
+  ctx.beginPath(); ctx.rect(20, -70, 32, 24); ctx.stroke();
+  ctx.fillStyle = GA(0.9); ctx.beginPath(); ctx.rect(28 + Math.sin(T*0.8)*3, -64, 16, 12); ctx.fill();
+  // Mouth wave
+  ctx.strokeStyle = G; ctx.fillStyle = 'transparent';
+  ctx.beginPath();
+  for (let i = 0; i <= 80; i++) {
+    const mx2 = -40 + i, my2 = -20 + Math.sin((i / 80) * Math.PI * 3 + T * 2) * 5;
+    i === 0 ? ctx.moveTo(mx2, my2) : ctx.lineTo(mx2, my2);
+  }
+  ctx.stroke();
+  // Nose
+  ctx.fillStyle = G; ctx.beginPath(); ctx.arc(0, -40, 3, 0, Math.PI*2); ctx.fill();
+  // Neck
+  ctx.strokeStyle = G;
+  ctx.beginPath(); ctx.moveTo(-22,23); ctx.lineTo(-22,54); ctx.moveTo(22,23); ctx.lineTo(22,54); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-22,38); ctx.lineTo(22,38); ctx.stroke();
+  // Antenna
+  ctx.beginPath(); ctx.moveTo(0,-92); ctx.lineTo(0,-140); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,-146,7,0,Math.PI*2); ctx.stroke();
+  const p2 = (Math.sin(T*3)+1)/2;
+  ctx.fillStyle = GA(p2*0.9); ctx.beginPath(); ctx.arc(0,-146,5,0,Math.PI*2); ctx.fill();
+  // Ears
+  ctx.strokeStyle = G;
+  [[-72,-1],[72,1]].forEach(([ex,dir]) => {
+    ctx.beginPath(); ctx.moveTo(ex,-62); ctx.lineTo(ex+dir*22,-62); ctx.lineTo(ex+dir*22,-40); ctx.lineTo(ex+dir*14,-40); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ex+dir*14,-51,7,0,Math.PI*2); ctx.stroke();
+  });
+  // Scan line
+  const scanY2 = -92 + ((T*22)%115);
+  ctx.strokeStyle = GA(0.25); ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(-72,scanY2); ctx.lineTo(72,scanY2); ctx.stroke();
+
+  ctx.restore();
+
+  // Antenna tip world pos
+  return { hx: cx, hy: cy - 146*s, cx, cy };
+}
+
+// ── DATA STREAMS FROM ANTENNA ──
+const streams = Array.from({length:48}, (_, i) => ({
+  angle: Math.random() * Math.PI * 2,
+  speed: 0.75 + Math.random()*1.45,
+  len: Math.max(window.innerWidth, window.innerHeight) * (0.8 + Math.random() * 0.6),
+  prog: Math.random(),
+  chars: ['0','1','A','I','∑','λ','∇','π'][Math.floor(Math.random()*8)]
+}));
+
+const headParticles = [];
+
+function drawStreams(hx, hy, s) {
+  // Spawn sparkles/particles drifting from the antenna tip
+  if (Math.random() < 0.35) {
+    headParticles.push({
+      x: hx,
+      y: hy,
+      vx: (Math.random() - 0.5) * 3.2,
+      vy: -0.8 - Math.random() * 2.2,
+      r: 1.0 + Math.random() * 2.4,
+      life: 1.0,
+      decay: 0.004 + Math.random() * 0.007
+    });
+  }
+
+  // Update & Draw drifting sparkles
+  for (let i = headParticles.length - 1; i >= 0; i--) {
+    const p = headParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= p.decay;
+    if (p.life <= 0) {
+      headParticles.splice(i, 1);
+      continue;
+    }
+    // Glow core
+    ctx.fillStyle = GA(p.life * 0.42);
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    
+    // Outer halo
+    ctx.strokeStyle = GA(p.life * 0.15); ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  streams.forEach(st => {
+    // Constant velocity across different line lengths
+    st.prog += (2.2 / st.len) * st.speed;
+    if (st.prog > 1) {
+      st.prog = 0;
+      st.angle = Math.random() * Math.PI * 2;
+      st.len = Math.max(W(), H()) * (0.85 + Math.random() * 0.65);
+      st.chars = ['0','1','A','I','∑','λ','∇','π'][Math.floor(Math.random()*8)];
+    }
+    const d = st.len * st.prog;
+    const ex = hx + Math.cos(st.angle)*d, ey = hy + Math.sin(st.angle)*d;
+    const a = (1-st.prog)*0.55;
+    ctx.setLineDash([3,4]);
+    ctx.strokeStyle = GA(a*0.7); ctx.lineWidth=0.8;
+    ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(ex,ey); ctx.stroke();
+    ctx.setLineDash([]);
+    if (st.prog > 0.08) {
+      ctx.fillStyle = GA(a*1.4); ctx.font = `${10*s}px 'Share Tech Mono'`;
+      ctx.fillText(st.chars, ex, ey);
+    }
+  });
+}
+
+// ── SPARKLES ──
+function drawSparkles(cx, cy) {
+  for (let i = 0; i < 7; i++) {
+    const ang = T*0.4 + (i/7)*Math.PI*2;
+    const r = 170 + Math.sin(T*1.8+i)*25;
+    const sx = cx + Math.cos(ang)*r, sy = cy + Math.sin(ang)*r*0.45;
+    const a = ((Math.sin(T*3+i*1.3)+1)/2)*0.45;
+    const sz = 1.2 + Math.sin(T*4+i)*0.8;
+    ctx.strokeStyle = GA(a); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(sx-sz*5,sy); ctx.lineTo(sx+sz*5,sy);
+    ctx.moveTo(sx,sy-sz*5); ctx.lineTo(sx,sy+sz*5);
+    ctx.moveTo(sx-sz*3,sy-sz*3); ctx.lineTo(sx+sz*3,sy+sz*3);
+    ctx.moveTo(sx+sz*3,sy-sz*3); ctx.lineTo(sx-sz*3,sy+sz*3);
+    ctx.stroke();
+  }
+}
+
+// ── FLOATING BINARY RAIN ──
+const rainCols = Array.from({length: 28}, (_, i) => ({
+  x: (i / 28) * 1400,
+  y: Math.random() * 800,
+  speed: 0.4 + Math.random() * 0.6,
+  chars: Array.from({length:12}, () => Math.random()>0.5?'1':'0'),
+  alpha: 0.08 + Math.random()*0.1
+}));
+
+function drawBinaryRain() {
+  rainCols.forEach(col => {
+    col.y += col.speed;
+    if (col.y > H() + 200) col.y = -200;
+    const scaledX = col.x * (W() / 1400);
+    col.chars.forEach((c, i) => {
+      const cy2 = col.y + i * 18;
+      if (cy2 < 0 || cy2 > H()) return;
+      const fade = i === col.chars.length-1 ? col.alpha*2.5 : col.alpha * (1 - i/col.chars.length*0.5);
+      ctx.fillStyle = GA(fade);
+      ctx.font = `11px 'Share Tech Mono'`;
+      ctx.fillText(c, scaledX, cy2);
+    });
+  });
+}
+
+// ── NEURAL NETWORK NODES ──
+const nodes = Array.from({length: 22}, () => ({
+  x: Math.random() * 1400, y: Math.random() * 900,
+  vx: (Math.random()-0.5)*0.15, vy: (Math.random()-0.5)*0.15,
+  r: 2 + Math.random()*2, pulse: Math.random()*Math.PI*2
+}));
+
+function drawNeuralNet() {
+  nodes.forEach(n => {
+    n.x += n.vx; n.y += n.vy; n.pulse += 0.04;
+    if (n.x<0||n.x>W()) n.vx*=-1;
+    if (n.y<0||n.y>H()) n.vy*=-1;
+    const sx = n.x*(W()/1400), sy = n.y*(H()/900);
+    const pulse = (Math.sin(n.pulse)+1)/2;
+
+    // Connections
+    nodes.forEach(m => {
+      const dx = n.x-m.x, dy = n.y-m.y;
+      const dist = Math.sqrt(dx*dx+dy*dy);
+      if (dist < 180 && dist > 0) {
+        const sx2 = m.x*(W()/1400), sy2 = m.y*(H()/900);
+        const a = (1 - dist/180)*0.1;
+        ctx.strokeStyle = GA(a); ctx.lineWidth=0.5;
+        ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx2,sy2); ctx.stroke();
+        // Traveling signal
+        const prog = (T*0.3 + n.pulse*0.1) % 1;
+        const sigX = sx + (sx2-sx)*prog, sigY = sy + (sy2-sy)*prog;
+        ctx.fillStyle = GA(a*3); ctx.beginPath(); ctx.arc(sigX,sigY,1.5,0,Math.PI*2); ctx.fill();
+      }
+    });
+
+    // Node dot
+    ctx.fillStyle = GA(0.15 + pulse*0.15);
+    ctx.beginPath(); ctx.arc(sx,sy,n.r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = GA(0.2 + pulse*0.1); ctx.lineWidth=0.8;
+    ctx.beginPath(); ctx.arc(sx,sy,n.r+3,0,Math.PI*2); ctx.stroke();
+  });
+}
+
+// ── FLOATING EQUATIONS ──
+const equations = [
+  { text: 'f(x) = σ(Wx+b)', x: 0.08, y: 0.15, drift: 0 },
+  { text: '∂L/∂w = ∇loss', x: 0.85, y: 0.25, drift: 1 },
+  { text: 'P(y|x) = softmax', x: 0.12, y: 0.7, drift: 2 },
+  { text: 'ReLU(z) = max(0,z)', x: 0.82, y: 0.78, drift: 3 },
+  { text: 'H = -Σ p·log(p)', x: 0.05, y: 0.45, drift: 4 },
+  { text: 'α · ∇θ J(θ)', x: 0.88, y: 0.52, drift: 5 },
+  { text: 'y = Wx + b', x: 0.42, y: 0.05, drift: 6 },
+];
+
+function drawEquations() {
+  equations.forEach(eq => {
+    const a = (Math.sin(T*0.3 + eq.drift) + 1)/2 * 0.12 + 0.04;
+    const floatY = Math.sin(T*0.4 + eq.drift*0.7) * 8;
+    ctx.fillStyle = GA(a);
+    ctx.font = `12px 'Share Tech Mono'`;
+    ctx.fillText(eq.text, eq.x * W(), eq.y * H() + floatY);
+  });
+}
+
+// ── ORBITING RINGS around robot ──
+function drawOrbits(cx, cy) {
+  [100, 155, 210].forEach((r, i) => {
+    const rot = T * (0.3 - i*0.07);
+    ctx.strokeStyle = GA(0.06 - i*0.01);
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, r*0.3, rot, 0, Math.PI*2);
+    ctx.stroke();
+    // Dot on orbit
+    const dotA = T*(0.5+i*0.15);
+    const dx = cx + Math.cos(dotA)*r;
+    const dy2 = cy + Math.sin(dotA)*r*0.3;
+    ctx.fillStyle = GA(0.3);
+    ctx.beginPath(); ctx.arc(dx,dy2,2,0,Math.PI*2); ctx.fill();
+  });
+}
+
+// ── CORNER HUD ELEMENTS ──
+function drawHUD() {
+  // Top left bracket
+  const bSize = 40;
+  ctx.strokeStyle = GA(0.12); ctx.lineWidth = 1;
+  // TL
+  ctx.beginPath(); ctx.moveTo(20,20+bSize); ctx.lineTo(20,20); ctx.lineTo(20+bSize,20); ctx.stroke();
+  // TR
+  ctx.beginPath(); ctx.moveTo(W()-20-bSize,20); ctx.lineTo(W()-20,20); ctx.lineTo(W()-20,20+bSize); ctx.stroke();
+  // BL
+  ctx.beginPath(); ctx.moveTo(20,H()-20-bSize); ctx.lineTo(20,H()-20); ctx.lineTo(20+bSize,H()-20); ctx.stroke();
+  // BR
+  ctx.beginPath(); ctx.moveTo(W()-20-bSize,H()-20); ctx.lineTo(W()-20,H()-20); ctx.lineTo(W()-20,H()-20-bSize); ctx.stroke();
+
+  // Status text
+  ctx.fillStyle = GA(0.1); ctx.font = `10px 'Share Tech Mono'`;
+  ctx.fillText(`SYS: ONLINE  |  T:${T.toFixed(1)}s`, 28, H()-26);
+  ctx.fillText('AI_CORE: ACTIVE', W()-140, H()-26);
+}
+
+// ── WAVEFORM ──
+function drawWaveform() {
+  const y0 = H() * 0.92;
+  ctx.strokeStyle = GA(0.09); ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x < W(); x += 2) {
+    const wave = Math.sin(x*0.015 + T*1.5)*10 + Math.sin(x*0.03 + T*0.8)*5;
+    x===0 ? ctx.moveTo(x, y0+wave) : ctx.lineTo(x, y0+wave);
+  }
+  ctx.stroke();
+}
+
+// ── DNA DOUBLE HELIX ──
+function drawDNA() {
+  const x0 = W() * 0.08;
+  const segCount = 24;
+  const helixH = H() * 0.70;
+  const yStart = H() * 0.15;
+  const amp = 20;
+
+  for (let i = 0; i <= segCount; i++) {
+    const frac = i / segCount;
+    const y = yStart + frac * helixH;
+    const ph = frac * Math.PI * 5 + T * 0.75;
+    const x1 = x0 + Math.cos(ph) * amp;
+    const x2 = x0 - Math.cos(ph) * amp;
+
+    if (i > 0) {
+      const pf = (i - 1) / segCount;
+      const py = yStart + pf * helixH;
+      const pp = pf * Math.PI * 5 + T * 0.75;
+      const px1 = x0 + Math.cos(pp) * amp;
+      const px2 = x0 - Math.cos(pp) * amp;
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = GA(0.22);
+      ctx.beginPath(); ctx.moveTo(px1, py); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px2, py); ctx.lineTo(x2, y); ctx.stroke();
+    }
+
+    if (i % 2 === 1) {
+      ctx.strokeStyle = GA(0.1);
+      ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+      ctx.fillStyle = GA(0.32);
+      ctx.beginPath(); ctx.arc(x1, y, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x2, y, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // Label
+  ctx.fillStyle = GA(0.08);
+  ctx.font = `9px 'Share Tech Mono'`;
+  ctx.fillText('DNA_STRUCT', x0 - 22, yStart - 10);
+}
+
+// ── RADAR SWEEP ──
+const radarBlips = [];
+function drawRadar() {
+  const rx = W() * 0.88, ry = H() * 0.14;
+  const r  = Math.min(W(), H()) * 0.072;
+  const sweepA = (T * 1.4) % (Math.PI * 2);
+
+  // Rings & crosshairs
+  ctx.strokeStyle = GA(0.08); ctx.lineWidth = 0.7;
+  [1, 0.67, 0.33].forEach(f => {
+    ctx.beginPath(); ctx.arc(rx, ry, r * f, 0, Math.PI * 2); ctx.stroke();
+  });
+  ctx.beginPath();
+  ctx.moveTo(rx - r, ry); ctx.lineTo(rx + r, ry);
+  ctx.moveTo(rx, ry - r); ctx.lineTo(rx, ry + r);
+  ctx.stroke();
+
+  // Sweep glow trail
+  for (let i = 0; i < 14; i++) {
+    const a = sweepA - i * 0.055;
+    ctx.fillStyle = GA((1 - i / 14) * 0.05);
+    ctx.beginPath(); ctx.moveTo(rx, ry);
+    ctx.arc(rx, ry, r, a - 0.055, a);
+    ctx.closePath(); ctx.fill();
+  }
+  // Sweep arm
+  ctx.strokeStyle = GA(0.45); ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(rx, ry);
+  ctx.lineTo(rx + Math.cos(sweepA) * r, ry + Math.sin(sweepA) * r);
+  ctx.stroke();
+
+  // Spawn blips
+  if (Math.random() < 0.012) {
+    const ba = Math.random() * Math.PI * 2;
+    const bd = (0.2 + Math.random() * 0.75) * r;
+    radarBlips.push({ x: rx + Math.cos(ba) * bd, y: ry + Math.sin(ba) * bd, life: 1 });
+  }
+  radarBlips.forEach(b => { b.life -= 0.009; });
+  radarBlips.forEach(b => {
+    if (b.life <= 0) return;
+    ctx.fillStyle = GA(b.life * 0.65);
+    ctx.beginPath(); ctx.arc(b.x, b.y, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = GA(b.life * 0.35); ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.arc(b.x, b.y, (1 - b.life) * 7 + 2, 0, Math.PI * 2); ctx.stroke();
+  });
+  for (let i = radarBlips.length - 1; i >= 0; i--) {
+    if (radarBlips[i].life <= 0) radarBlips.splice(i, 1);
+  }
+  // Label
+  ctx.fillStyle = GA(0.09); ctx.font = `9px 'Share Tech Mono'`;
+  ctx.fillText('SCANNING...', rx - 28, ry + r + 12);
+}
+
+// ── CIRCUIT BOARD TRACES ──
+const circuitSegs = (() => {
+  const segs = [];
+  for (let i = 0; i < 16; i++) {
+    segs.push({
+      x1: 0.25 + Math.random() * 0.58,
+      y1: 0.78 + Math.random() * 0.16,
+      horiz: Math.random() > 0.45,
+      len:   0.04 + Math.random() * 0.09,
+      sig:   Math.random(),
+      spd:   0.004 + Math.random() * 0.009
+    });
+  }
+  return segs;
+})();
+
+function drawCircuits() {
+  circuitSegs.forEach(s => {
+    s.sig = (s.sig + s.spd) % 1;
+    const ax = s.x1 * W(), ay = s.y1 * H();
+    const bx = s.horiz ? ax + s.len * W() : ax;
+    const by = s.horiz ? ay               : ay - s.len * H() * 0.55;
+
+    // Trace
+    ctx.strokeStyle = GA(0.07); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+
+    // Signal pulse dot
+    const px = ax + (bx - ax) * s.sig;
+    const py = ay + (by - ay) * s.sig;
+    ctx.fillStyle = GA(0.55);
+    ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
+    // Pulse halo
+    ctx.strokeStyle = GA(0.18); ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.stroke();
+
+    // Junction pads
+    ctx.fillStyle = GA(0.12);
+    ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+// ── ROTATING WIREFRAME CUBE ──
+function drawWireCube() {
+  const ccx = W() * 0.15, ccy = H() * 0.78;
+  const s2 = Math.min(W(), H()) * 0.038;
+  const rotX = T * 0.38, rotY = T * 0.55;
+
+  const vRaw = [
+    [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+    [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]
+  ];
+  const vProj = vRaw.map(([x, y, z]) => {
+    const xr = x * Math.cos(rotY) - z * Math.sin(rotY);
+    const zr = x * Math.sin(rotY) + z * Math.cos(rotY);
+    const yr = y * Math.cos(rotX) - zr * Math.sin(rotX);
+    const zr2 = y * Math.sin(rotX) + zr * Math.cos(rotX);
+    const fov = 4;
+    const sc = fov / (fov + zr2 + 2);
+    return [ccx + xr * s2 * sc, ccy + yr * s2 * sc, sc];
+  });
+
+  const edges = [
+    [0,1],[1,2],[2,3],[3,0],
+    [4,5],[5,6],[6,7],[7,4],
+    [0,4],[1,5],[2,6],[3,7]
+  ];
+  edges.forEach(([a, b]) => {
+    const al = (vProj[a][2] + vProj[b][2]) / 2 * 0.3;
+    ctx.strokeStyle = GA(Math.min(al, 0.22)); ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(vProj[a][0], vProj[a][1]);
+    ctx.lineTo(vProj[b][0], vProj[b][1]);
+    ctx.stroke();
+  });
+  vProj.forEach(v => {
+    ctx.fillStyle = GA(v[2] * 0.28);
+    ctx.beginPath(); ctx.arc(v[0], v[1], 1.5, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = GA(0.07); ctx.font = `9px 'Share Tech Mono'`;
+  ctx.fillText('[ 3D_MATRIX ]', ccx - 28, ccy + s2 + 14);
+}
+
+// ── AMBIENT PARTICLE FIELD ──
+const ambientParticles = Array.from({ length: 50 }, () => ({
+  x: Math.random(), y: Math.random(),
+  vx: (Math.random() - 0.5) * 0.00022,
+  vy: (Math.random() - 0.5) * 0.00022,
+  sz: 0.5 + Math.random() * 1.6,
+  ph: Math.random() * Math.PI * 2
+}));
+
+function drawParticleField() {
+  ambientParticles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.ph += 0.022;
+    if (p.x < 0) p.x = 1; if (p.x > 1) p.x = 0;
+    if (p.y < 0) p.y = 1; if (p.y > 1) p.y = 0;
+    const a = ((Math.sin(p.ph) + 1) / 2) * 0.17 + 0.03;
+    ctx.fillStyle = GA(a);
+    ctx.beginPath(); ctx.arc(p.x * W(), p.y * H(), p.sz, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+// ── EKG HEARTBEAT LINE ──
+function drawEKG() {
+  const y0 = H() * 0.967;
+  const lineLen = W() * 0.30;
+  const startX = W() * 0.35;
+  ctx.strokeStyle = GA(0.2); ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let x = 0; x <= lineLen; x += 1.5) {
+    const prog = ((x / lineLen) + T * 0.24) % 1;
+    let dy = 0;
+    if      (prog > 0.28 && prog < 0.32) dy = -4;
+    else if (prog > 0.32 && prog < 0.36) dy = -24;
+    else if (prog > 0.36 && prog < 0.40) dy = 18;
+    else if (prog > 0.40 && prog < 0.44) dy = -12;
+    else if (prog > 0.44 && prog < 0.48) dy = 5;
+    else if (prog > 0.70 && prog < 0.74) dy = -16;
+    else if (prog > 0.74 && prog < 0.78) dy = 12;
+    else if (prog > 0.78 && prog < 0.82) dy = -5;
+    const px = startX + x;
+    x === 0 ? ctx.moveTo(px, y0 + dy) : ctx.lineTo(px, y0 + dy);
+  }
+  ctx.stroke();
+  // Blinking dot at head
+  const headAlpha = ((Math.sin(T * 8) + 1) / 2) * 0.7 + 0.3;
+  ctx.fillStyle = GA(headAlpha * 0.4);
+  ctx.beginPath(); ctx.arc(startX + lineLen, y0, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = GA(0.08); ctx.font = `9px 'Share Tech Mono'`;
+  ctx.fillText('EKG_PULSE', startX - 2, y0 - 30);
+}
+
+// ── GLITCH BARS ──
+let glitchCooldown = 5;
+const activeGlitchBars = [];
+function drawGlitch() {
+  glitchCooldown -= 0.016;
+  if (glitchCooldown <= 0) {
+    glitchCooldown = 5 + Math.random() * 8;
+    const count = 2 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < count; i++) {
+      activeGlitchBars.push({
+        y: Math.random() * H(),
+        h: 1 + Math.random() * 8,
+        life: 0.1 + Math.random() * 0.12,
+        xOff: (Math.random() - 0.5) * 40
+      });
+    }
+  }
+  for (let i = activeGlitchBars.length - 1; i >= 0; i--) {
+    const b = activeGlitchBars[i];
+    b.life -= 0.016;
+    if (b.life <= 0) { activeGlitchBars.splice(i, 1); continue; }
+    ctx.fillStyle = GA(0.05);
+    ctx.fillRect(b.xOff, b.y, W(), b.h);
+    ctx.fillStyle = GA(0.03);
+    ctx.fillRect(b.xOff + Math.random() * 60, b.y + b.h * 0.3, W() * 0.5 + Math.random() * W() * 0.25, b.h * 0.4);
+  }
+}
+
+// ── FLOATING ML CODE SNIPPETS ──
+const mlCodeLines = [
+  'model.fit(X_train, y_train)',   'loss.backward()',
+  'optimizer.zero_grad()',          'nn.Linear(512, 256)',
+  'F.relu(self.fc1(x))',           'torch.no_grad():',
+  'cv2.cvtColor(img, BGR2RGB)',     'df.groupby("label").mean()',
+  'accuracy_score(y_true, y_pred)','bert.encode(sentences)',
+  'train_test_split(X, y, 0.2)',    'scaler.fit_transform(data)',
+];
+const floatCodes = mlCodeLines.map((text, i) => ({
+  text,
+  x: 0.28 + Math.random() * 0.45,
+  y: 0.10 + (i / mlCodeLines.length) * 0.78,
+  dph: Math.random() * Math.PI * 2,
+  spd: 0.35 + Math.random() * 0.55
+}));
+
+function drawFloatingCode() {
+  floatCodes.forEach(c => {
+    const a = ((Math.sin(T * c.spd + c.dph) + 1) / 2) * 0.075 + 0.008;
+    const fy = Math.sin(T * 0.2 + c.dph) * 11;
+    ctx.fillStyle = GA(a);
+    ctx.font = `9px 'Share Tech Mono'`;
+    ctx.fillText(c.text, c.x * W(), c.y * H() + fy);
+  });
+}
+
+// ── HEXAGONAL GRID OVERLAY ──
+function drawHexGrid() {
+  const hr = 38;
+  const hh = hr * Math.sqrt(3) / 2;
+  ctx.lineWidth = 0.4;
+  const cols = Math.ceil(W() / (hr * 3)) + 2;
+  const rows = Math.ceil(H() / (hh * 2)) + 2;
+  for (let row = -1; row < rows; row++) {
+    for (let col = -1; col < cols; col++) {
+      const offX = (row % 2) * hr * 1.5;
+      const hcx = col * hr * 3 + offX;
+      const hcy = row * hh * 2;
+      const pulsed = Math.sin(T * 0.35 + col * 0.55 + row * 0.72) > 0.95;
+      ctx.strokeStyle = pulsed ? GA(0.1) : GA(0.022);
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const ang = (Math.PI / 3) * k;
+        const px = hcx + hr * Math.cos(ang);
+        const py = hcy + hr * Math.sin(ang);
+        k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+}
+
+// ── EXPANDING PULSE RINGS (from robot center) ──
+const pulseRings = [];
+let pulseTimer = 0;
+function drawPulseRings(rcx, rcy) {
+  pulseTimer += 0.016;
+  if (pulseTimer > 1.4) {
+    pulseTimer = 0;
+    pulseRings.push({ r: 10, life: 1 });
+  }
+  for (let i = pulseRings.length - 1; i >= 0; i--) {
+    const ring = pulseRings[i];
+    // Fast expansion: ~4.5px/frame → reaches ~1125px before fading
+    ring.r += 4.5;
+    ring.life -= 0.004; // slow fade so rings cross the full viewport
+    if (ring.life <= 0) { pulseRings.splice(i, 1); continue; }
+    // Only draw while inside canvas bounds (+ margin)
+    const maxDist = Math.sqrt(Math.pow(W(), 2) + Math.pow(H(), 2)) * 0.5 + 50;
+    if (ring.r > maxDist) { pulseRings.splice(i, 1); continue; }
+    ctx.strokeStyle = GA(ring.life * 0.18);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(rcx, rcy, ring.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+// ── SHOOTING METEORS ──
+const meteors = [];
+function drawMeteors() {
+  if (Math.random() < 0.006) {
+    meteors.push({
+      x: Math.random() * W(), y: -10,
+      vx: (Math.random() - 0.4) * 3.5,
+      vy: 2.5 + Math.random() * 4,
+      len: 55 + Math.random() * 95,
+      life: 1
+    });
+  }
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i];
+    m.x += m.vx; m.y += m.vy; m.life -= 0.013;
+    if (m.y > H() + 60 || m.life <= 0) { meteors.splice(i, 1); continue; }
+    const ang = Math.atan2(m.vy, m.vx);
+    const tx = m.x - Math.cos(ang) * m.len;
+    const ty = m.y - Math.sin(ang) * m.len;
+    const grad = ctx.createLinearGradient(tx, ty, m.x, m.y);
+    grad.addColorStop(0, GA(0));
+    grad.addColorStop(1, GA(m.life * 0.55));
+    ctx.strokeStyle = grad; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(m.x, m.y); ctx.stroke();
+    ctx.fillStyle = GA(m.life * 0.75);
+    ctx.beginPath(); ctx.arc(m.x, m.y, 1.8, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// ── FLOATING AI METRIC BUBBLES ──
+const dataBubbles = [
+  { label: 'ACC:97.3%',  x: 0.36, y: 0.26, ph: 0   },
+  { label: 'LOSS:0.003', x: 0.63, y: 0.28, ph: 1.3 },
+  { label: 'F1: 0.961',  x: 0.33, y: 0.64, ph: 2.6 },
+  { label: 'AUC:0.994',  x: 0.64, y: 0.62, ph: 3.9 },
+  { label: 'EPOCH:47',   x: 0.40, y: 0.42, ph: 0.8 },
+  { label: 'LR: 1e-4',   x: 0.60, y: 0.42, ph: 2.0 },
+];
+function drawDataBubbles() {
+  dataBubbles.forEach(b => {
+    const a = ((Math.sin(T * 0.48 + b.ph) + 1) / 2) * 0.27 + 0.04;
+    const fy = Math.sin(T * 0.27 + b.ph) * 14;
+    const bx = b.x * W(), by = b.y * H() + fy;
+    ctx.strokeStyle = GA(a * 0.8); ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.arc(bx, by, 24, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = GA(a * 0.07);
+    ctx.beginPath(); ctx.arc(bx, by, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = GA(a * 1.1); ctx.font = `8px 'Share Tech Mono'`;
+    ctx.textAlign = 'center';
+    ctx.fillText(b.label, bx, by + 3);
+    ctx.textAlign = 'left';
+  });
+}
+
+// ── OSCILLOSCOPE BOX ──
+function drawOscilloscope() {
+  const ox = W() * 0.18, oy = H() * 0.50;
+  const bw = 108, bh = 62;
+  ctx.strokeStyle = GA(0.1); ctx.lineWidth = 0.8;
+  ctx.strokeRect(ox - bw/2, oy - bh/2, bw, bh);
+  ctx.strokeStyle = GA(0.035); ctx.lineWidth = 0.4;
+  for (let g = 1; g < 4; g++) {
+    ctx.beginPath(); ctx.moveTo(ox - bw/2 + (bw/4)*g, oy - bh/2);
+    ctx.lineTo(ox - bw/2 + (bw/4)*g, oy + bh/2); ctx.stroke();
+  }
+  for (let g = 1; g < 3; g++) {
+    ctx.beginPath(); ctx.moveTo(ox - bw/2, oy - bh/2 + (bh/3)*g);
+    ctx.lineTo(ox + bw/2, oy - bh/2 + (bh/3)*g); ctx.stroke();
+  }
+  ctx.strokeStyle = GA(0.28); ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x <= bw; x++) {
+    const p = x / bw;
+    const w = Math.sin(p * Math.PI * 4 + T * 3) * bh * 0.27
+            + Math.sin(p * Math.PI * 7 + T * 1.8) * bh * 0.1;
+    x === 0 ? ctx.moveTo(ox - bw/2 + x, oy + w) : ctx.lineTo(ox - bw/2 + x, oy + w);
+  }
+  ctx.stroke();
+  ctx.fillStyle = GA(0.1); ctx.font = `8px 'Share Tech Mono'`;
+  ctx.fillText('OSC_01', ox - bw/2 + 3, oy - bh/2 - 4);
+}
+
+// ── STAR CONSTELLATION ──
+const starField = Array.from({ length: 38 }, () => ({
+  x: Math.random(), y: Math.random(),
+  sz: 0.5 + Math.random() * 2,
+  blink: Math.random() * Math.PI * 2
+}));
+function drawConstellations() {
+  const threshold = W() * 0.13;
+  starField.forEach((a, i) => {
+    starField.forEach((b, j) => {
+      if (j <= i) return;
+      const dx = (a.x - b.x) * W(), dy = (a.y - b.y) * H();
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < threshold) {
+        ctx.strokeStyle = GA((1 - dist/threshold) * 0.055);
+        ctx.lineWidth = 0.35;
+        ctx.beginPath();
+        ctx.moveTo(a.x*W(), a.y*H());
+        ctx.lineTo(b.x*W(), b.y*H());
+        ctx.stroke();
+      }
+    });
+    const bl = ((Math.sin(T * 0.7 + a.blink) + 1) / 2) * 0.22 + 0.04;
+    ctx.fillStyle = GA(bl);
+    ctx.beginPath(); ctx.arc(a.x*W(), a.y*H(), a.sz, 0, Math.PI*2); ctx.fill();
+  });
+}
+
+// ── CPU CHIP DIAGRAM ──
+function drawCPU() {
+  const ccx = W() * 0.13, ccy = H() * 0.32;
+  const sz = 32, pins = 4, pLen = 10;
+  ctx.strokeStyle = GA(0.09); ctx.lineWidth = 0.8;
+  ctx.strokeRect(ccx - sz, ccy - sz, sz*2, sz*2);
+  ctx.strokeRect(ccx - sz*0.55, ccy - sz*0.55, sz*1.1, sz*1.1);
+  for (let p = 0; p < pins; p++) {
+    const off = -sz*0.5 + (p/(pins-1))*sz;
+    ctx.beginPath(); ctx.moveTo(ccx+off, ccy-sz); ctx.lineTo(ccx+off, ccy-sz-pLen); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ccx+off, ccy+sz); ctx.lineTo(ccx+off, ccy+sz+pLen); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ccx-sz, ccy+off); ctx.lineTo(ccx-sz-pLen, ccy+off); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ccx+sz, ccy+off); ctx.lineTo(ccx+sz+pLen, ccy+off); ctx.stroke();
+  }
+  // Cycling active pin glow
+  const ap = Math.floor((T * 2.5) % (pins * 4));
+  const pidx = ap % pins, side = Math.floor(ap / pins);
+  const poff = -sz*0.5 + (pidx/(pins-1))*sz;
+  let ppx, ppy;
+  if (side === 0)      { ppx = ccx+poff; ppy = ccy-sz-pLen; }
+  else if (side === 1) { ppx = ccx+poff; ppy = ccy+sz+pLen; }
+  else if (side === 2) { ppx = ccx-sz-pLen; ppy = ccy+poff; }
+  else                 { ppx = ccx+sz+pLen; ppy = ccy+poff; }
+  ctx.fillStyle = GA(0.55);
+  ctx.beginPath(); ctx.arc(ppx, ppy, 2.5, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = GA(0.2); ctx.lineWidth = 0.6;
+  ctx.beginPath(); ctx.arc(ppx, ppy, 5, 0, Math.PI*2); ctx.stroke();
+  // Label
+  ctx.fillStyle = GA(0.09); ctx.font = `7px 'Share Tech Mono'`;
+  ctx.textAlign = 'center';
+  ctx.fillText('AI_CHIP', ccx, ccy + 3);
+  ctx.textAlign = 'left';
+}
+
+// ── TYPEWRITER CODE EFFECT ──
+const typeLines = [
+  '> import tensorflow as tf',
+  '> model = Sequential()',
+  '> model.add(Dense(128))',
+  '> model.compile(adam)',
+  '> model.fit(X_train, y)',
+  '> print(accuracy)',
+];
+let typeLineIdx = 0, typeCharIdx = 0, typeDelay = 0;
+let typeCurrent = '';
+function drawTypewriter() {
+  typeDelay += 0.016;
+  if (typeDelay > 0.065) {
+    typeDelay = 0;
+    const line = typeLines[typeLineIdx];
+    if (typeCharIdx < line.length) {
+      typeCurrent = line.slice(0, ++typeCharIdx);
+    } else {
+      typeCharIdx = 0;
+      typeLineIdx = (typeLineIdx + 1) % typeLines.length;
+      typeCurrent = '';
+    }
+  }
+  const tx = W() * 0.35, ty = H() * 0.91;
+  ctx.fillStyle = GA(0.17); ctx.font = `10px 'Share Tech Mono'`;
+  ctx.fillText(typeCurrent, tx, ty);
+  // Blinking cursor block
+  if (Math.floor(T * 2.5) % 2 === 0) {
+    const tw = ctx.measureText(typeCurrent).width;
+    ctx.fillStyle = GA(0.25);
+    ctx.fillRect(tx + tw + 1, ty - 11, 7, 12);
+  }
+}
+
+// MAIN LOOP
+function animate() {
+  ctx.clearRect(0, 0, W(), H());
+  T += 0.016;
+
+  drawGlitch();
+  drawConstellations();
+  drawHexGrid();
+  drawGrid();
+  drawBinaryRain();
+  drawMeteors();
+  drawParticleField();
+  drawNeuralNet();
+  drawDNA();
+  drawRadar();
+  drawCircuits();
+  drawOscilloscope();
+  drawCPU();
+  drawEquations();
+  drawFloatingCode();
+  drawDataBubbles();
+  drawEKG();
+  drawTypewriter();
+  drawWaveform();
+  drawWireCube();
+  drawHUD();
+
+  const { hx, hy, cx, cy } = drawRobot();
+  drawPulseRings(cx, cy);
+  drawOrbits(cx, cy - 40);
+  drawSparkles(cx, cy - 80);
+  drawStreams(hx, hy, Math.min(W(), H()) / 650);
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+// helper — roundRect polyfill
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+// ── NAV HIGHLIGHT ──
+const secs = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.getAttribute('id'); });
+  navLinks.forEach(a => {
+    const active = a.getAttribute('href') === '#'+cur;
+    a.style.color = active ? 'var(--neon)' : '';
+    a.style.textShadow = active ? '0 0 8px var(--neon)' : '';
+  });
+});
+</script>
+</body>
+</html>
